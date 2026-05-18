@@ -2,7 +2,7 @@
 
 # 🚀 HSAgent Platform
 
-**面向 AI 智能体的 HPC 集群 MCP 工具包**
+**面向 AI 智能体的服务器集群 MCP 工具包**
 
 [![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://python.org)
 [![License](https://img.shields.io/badge/License-Apache-green.svg)](LICENSE)
