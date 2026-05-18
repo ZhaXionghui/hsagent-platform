@@ -30,10 +30,7 @@ pip install hsagent-platform
 
 ```bash
 hsagent-bridge --help
-hsagent-relay --help
 ```
-
-> 📷 **[截图：成功 pip 安装输出]**
 
 ### 包含依赖
 
@@ -66,38 +63,16 @@ uvx --from hsagent-platform hsagent-bridge hpc login --cluster my-cluster --host
 
 适用于无法访问互联网的 HPC 环境：
 
-### 第 1 步：构建 wheel（在有网络的机器上）
+### 第 1 步：下载 wheel（在有网络的机器上）
 
-```bash
-git clone https://github.com/your-org/hsagent.git
-cd hsagent
-pip install build
-python -m build --wheel
-```
-
-生成的 wheel 文件位于 `dist/hsagent_platform-0.1.1-py3-none-any.whl`。
+https://pypi.org/project/hsagent-platform/
 
 ### 第 2 步：传输并安装（在目标机器上）
 
 ```bash
 # 通过 SCP、USB 等方式将 .whl 文件拷贝到目标机器
-pip install hsagent_platform-0.1.1-py3-none-any.whl
+pip install hsagent_platform-0.1.1-py3-none-any.whl 
 ```
-
-> 📷 **[截图：wheel 构建和离线安装过程]**
-
----
-
-## 方式 4：从源码安装（开发者）
-
-```bash
-git clone https://github.com/your-org/hsagent.git
-cd hsagent
-pip install -e .
-```
-
-以可编辑模式安装——源码修改立即生效。
-
 ---
 
 ## 平台特定说明
@@ -108,7 +83,7 @@ pip install -e .
 
 ```bash
 pip install hsagent-platform
-hsagent-bridge hpc login --cluster my-cluster --host login.example.com --user alice
+hsagent-bridge hpc login --cluster my-cluster --host login.example.com --user alice --port 22
 ```
 
 ### Windows
@@ -117,34 +92,32 @@ Windows 需要额外设置，因为内置 OpenSSH（`C:\Windows\System32\OpenSSH
 
 **设置步骤：**
 
-1. 安装 [Git for Windows](https://git-scm.com/download/win)（包含 OpenSSH 9.7p1）
+1. 安装 [WSL](https://learn.microsoft.com/zh-cn/windows/wsl/install)
 2. 设置后端环境变量：
 
 ```powershell
-$env:HSAGENT_HPC_BACKEND = "gitbash"
+$env:HSAGENT_HPC_BACKEND = "wsl"
 ```
 
-3. 可选：指定 Git Bash 路径：
+3. 可选：指定 WSL 路径：
 
 ```powershell
-$env:HSAGENT_GIT_BASH = "C:\Program Files\Git\bin\bash.exe"
+$env:HSAGENT_WSL = "C:\Program Files\WSL\wsl.exe"
 ```
 
 4. 正常使用：
 
 ```powershell
-hsagent-bridge hpc login --cluster my-cluster --host login.example.com --user alice
+hsagent-bridge hpc login --cluster my-cluster --host login.example.com --user alice --port 22
 ```
 
-> ⚠️ **为什么用 Git Bash？** Windows OpenSSH 9.5p2 使用 Named Pipes 实现 ControlMaster，与 Git Bash OpenSSH 使用的 Unix Domain Sockets 不兼容。Git Bash 的 OpenSSH 9.7p1 通过 MSYS2 创建正确的 Unix Domain Sockets。
+> ⚠️ **为什么用 WSL？** 选用WSL可规避终端SSH环境冲突，Windows自带OpenSSH依托命名管道实现连接复用，和Git Bash基于MSYS2搭建的Unix域套接字架构互不兼容，而WSL原生Linux环境能统一套接字标准，彻底解决此类适配问题。
 
 | SSH 后端 | ControlMaster | Fork（`-f`） | Socket 类型 | 兼容性 |
 |----------|---------------|--------------|-------------|--------|
-| Git Bash OpenSSH 9.7p1 | ✅ 完整支持 | ✅ 支持 | Unix Domain Socket | ✅ **推荐** |
+| WSL OpenSSH | ✅ 完整支持 | ✅ 支持 | Unix Domain Socket | ✅ **推荐** |
+| Git Bash OpenSSH 9.7p1 | ✅ 完整支持 | ✅ 支持 | Unix Domain Socket | ❌ 不支持 |
 | Windows OpenSSH 9.5p2 | ❌ 仅 Named Pipe | ❌ "Access Denied" | Named Pipe | ❌ 不支持 |
-| WSL OpenSSH | ✅ 完整支持 | ✅ 支持 | Unix Domain Socket | ⚠️ Socket 在 `/root/` |
-
-> 📷 **[截图：Windows 终端显示 Git Bash 后端登录成功]**
 
 ---
 
@@ -158,12 +131,9 @@ hsagent-bridge --help
 
 # 2. 检查 bridge MCP 服务器启动
 echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"0.1"}}}' | hsagent-bridge serve
-
-# 3. 检查 relay CLI 可用（可选）
-hsagent-relay --help
 ```
 
-以上三项都应无错误完成。
+以上都应无错误完成。
 
 ---
 
@@ -184,6 +154,6 @@ pip uninstall hsagent-platform
 此操作移除 `hsagent-bridge` 和 `hsagent-relay` 入口。`~/.hsagent/` 中的会话数据会保留——如需删除：
 
 ```bash
-rm -rf ~/.hsagent    # Linux/macOS
-rmdir /s ~/.hsagent  # Windows PowerShell
+rm -rf ~/.hsagent    
+rmdir /s ~/.hsagent  
 ```

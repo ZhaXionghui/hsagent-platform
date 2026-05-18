@@ -1,13 +1,13 @@
-# 🔐 HPC 连接管理
+# 🔐 服务器 连接管理
 
-HSAgent 使用 SSH ControlMaster 管理 HPC 集群的 SSH 连接——这是 OpenSSH 内置的功能，可将多个 SSH 会话复用到同一条 TCP 连接上。
+HSAgent 使用 SSH ControlMaster 管理服务器 集群的 SSH 连接——这是 OpenSSH 内置的功能，可将多个 SSH 会话复用到同一条 TCP 连接上。
 
 ---
 
 ## ControlMaster 工作原理
 
 ```
-你的机器                                HPC 登录节点
+你的机器                                服务器 登录节点
 ─────────────                          ──────────────
 
 hsagent-bridge hpc login ──────────→   SSH 认证
@@ -52,9 +52,9 @@ hsagent-bridge hpc login \
 
 | 参数 | 必填 | 默认值 | 说明 |
 |------|------|--------|------|
-| `--cluster` | ✅ | — | 集群唯一标识（如 `hanhai22`） |
+| `--cluster` | ✅ | — | 服务器唯一标识（如 `aliyun`） |
 | `--host` | ✅ | — | 登录节点主机名或 IP |
-| `--user` | ✅ | — | HPC 用户名 |
+| `--user` | ✅ | — | 服务器 用户名 |
 | `--port` | 否 | 22 | SSH 端口 |
 | `--control_persist_seconds` | 否 | 900 | 会话空闲后保持时间（秒） |
 
@@ -62,21 +62,21 @@ hsagent-bridge hpc login \
 
 ```bash
 hsagent-bridge hpc login \
-  --cluster hanhai22 \
-  --host 211.86.151.115 \
-  --user zxh \
+  --cluster aliyun \
+  --host 47.100.27.243 \
+  --user root \
   --port 22 \
   --control_persist_seconds 1800
 ```
 
 执行后将：
-1. 检查 `hanhai22` 是否已有 ControlMaster socket
+1. 检查 `aliyun` 是否已有 ControlMaster socket
 2. 如果 socket 活跃 → 返回 "already logged in"
 3. 如果没有 socket → 在终端提示输入密码 + OTP
 4. 建立 SSH ControlMaster 连接，`ControlPersist=1800`
-5. 将会话元数据保存到 `~/.hsagent/sessions/hanhai22/`
+5. 将会话元数据保存到 `~/.hsagent/sessions/aliyun/`
 
-> 📷 **[截图：成功登录 hpc，包含密码提示]**
+![成功登录服务器](./images/getting-start-aliyunlogin.png)
 
 ### `hpc status` — 检查会话状态
 
@@ -87,22 +87,22 @@ hsagent-bridge hpc status --cluster <cluster_id>
 **示例：**
 
 ```bash
-hsagent-bridge hpc status --cluster hanhai22
+hsagent-bridge hpc status --cluster aliyun
 ```
 
 **返回字段：**
 
 | 字段 | 类型 | 说明 |
 |------|------|------|
-| `cluster_id` | string | 集群标识 |
+| `cluster_id` | string | 服务器标识 |
 | `active` | boolean | SSH 会话是否活跃 |
 | `host` | string | 登录节点主机名 |
-| `username` | string | HPC 用户名 |
+| `username` | string | 服务器 用户名 |
 | `port` | int | SSH 端口 |
 | `backend` | string | 使用的 SSH 后端（native/gitbash/wsl） |
 | `control_persist_remaining_seconds` | int | 预计剩余秒数 |
 
-> 📷 **[截图：hpc status 显示活跃会话]**
+![服务器 status 显示活跃会话](./images/getting-start-aliyunstats.png)
 
 ### `hpc logout` — 关闭会话
 
@@ -118,10 +118,10 @@ hsagent-bridge hpc logout --cluster <cluster_id>
 **示例：**
 
 ```bash
-hsagent-bridge hpc logout --cluster hanhai22
+hsagent-bridge hpc logout --cluster aliyun
 ```
 
-> 📷 **[截图：成功登出 hpc]**
+![成功登出服务器](./images/logout.png)
 
 ---
 
@@ -131,14 +131,14 @@ hsagent-bridge hpc logout --cluster hanhai22
 
 **工作流程：**
 
-1. AI 调用 `hpc_login(cluster="hanhai22", host="211.86.151.115", user="zxh")`
+1. AI 调用 `hpc_login(cluster="aliyun", host="211.86.151.115", user="zxh")`
 2. 如果会话已活跃 → 立即返回成功
 3. 如果没有会话 → 返回 `missing_hpc_session` 错误及指引：
    ```
    需要操作：
    请用户在独立终端中运行：
 
-   hsagent-bridge hpc login --cluster hanhai22 --host 211.86.151.115 --user zxh --port 22
+   hsagent-bridge hpc login --cluster aliyun --host 47.100.27.243 --user root --port 22
 
    用户完成登录后，再次调用 hpc_login 验证。
    ```
@@ -149,13 +149,13 @@ hsagent-bridge hpc logout --cluster hanhai22
 
 | 参数 | 类型 | 必填 | 说明 |
 |------|------|------|------|
-| `cluster` | string | ✅ | 集群标识 |
+| `cluster` | string | ✅ | 服务器标识 |
 | `host` | string | ✅ | 登录节点主机名 |
-| `user` | string | ✅ | HPC 用户名 |
+| `user` | string | ✅ | 服务器 用户名 | 
 | `port` | int | 否 | SSH 端口（默认：22） |
 | `control_persist_seconds` | int | 否 | 会话持久时间（默认：900） |
 
-> 📷 **[截图：AI 助手检测到缺失会话并提示用户登录]**
+![AI 助手检测到缺失会话并提示用户登录](./images/login-remind.png)
 
 ---
 
@@ -168,24 +168,13 @@ HSAgent 在 Windows 上支持多种 SSH 后端。后端决定了使用哪个 `ss
 通过环境变量设置：
 
 ```powershell
-$env:HSAGENT_HPC_BACKEND = "gitbash"   # 推荐
+# $env:HSAGENT_HPC_BACKEND = "gitbash"   # 套接字无法持久化
 # $env:HSAGENT_HPC_BACKEND = "native"  # Windows OpenSSH（功能受限）
-# $env:HSAGENT_HPC_BACKEND = "wsl"     # WSL OpenSSH
+$env:HSAGENT_HPC_BACKEND = "wsl"     # WSL OpenSSH
 ```
 
-设为 `auto`（默认）时，HSAgent 自动检测平台：
-- Windows → 默认使用 `gitbash`
+- Windows → 默认使用 `wsl`
 - Linux/macOS → 使用 `native`
-
-### Git Bash 后端（推荐）
-
-使用 Git for Windows 自带的 OpenSSH 9.7p1（`C:\Program Files\Git\usr\bin\ssh.exe`）。
-
-**关键实现细节：**
-- 所有 SSH/SCP 命令通过 `bash.exe -lc` 执行，确保 socket 兼容性
-- Windows 路径自动转换为 Git Bash 格式（`C:\Users\...` → `/c/Users/...`）
-- 交互式登录直接在当前终端运行
-- ControlMaster socket 文件创建在 `~/.ssh/control_<host>_<port>_<user>`
 
 ### WSL 后端
 
@@ -224,15 +213,15 @@ HSAgent 将所有会话数据存储在 `~/.hsagent/` 下：
 
 ```json
 {
-  "cluster_id": "hanhai22",
-  "host": "211.86.151.115",
+  "cluster_id": "aliyun",
+  "host": "47.100.27.243",
   "port": 22,
-  "username": "zxh",
-  "control_path": "/home/zxh/.hsagent/sessions/hanhai22/control.sock",
+  "username": "root",
+  "control_path": "/home/zxh/.hsagent/sessions/aliyun/control.sock",
   "created_at": "2026-04-20T10:00:00Z",
   "control_persist_seconds": 1800,
   "auth_mode": "password+otp",
-  "backend": "gitbash"
+  "backend": "wsl"
 }
 ```
 
@@ -263,16 +252,6 @@ hsagent-bridge hpc login --cluster my-cluster --host ... --user ...
 rm ~/.ssh/control_<host>_<port>_<user>    # Linux/macOS
 # 或在 Windows (Git Bash)：
 rm ~/.ssh/control_<host>_<port>_<user>
-```
-
-### Windows 上 "Access Denied"
-
-**原因**：使用了不支持 `-f` 的 Windows 原生 OpenSSH。
-
-**解决**：切换到 Git Bash 后端：
-
-```powershell
-$env:HSAGENT_HPC_BACKEND = "gitbash"
 ```
 
 ### OTP 窗口过期
