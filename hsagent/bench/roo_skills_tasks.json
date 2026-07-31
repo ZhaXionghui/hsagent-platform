@@ -1,0 +1,161 @@
+[
+  {
+    "id": "roo-connect-hpc",
+    "input": "Improve the connect-to-hpc Roo skill so an agent can reliably guide a user through a ControlMaster-based HPC login flow without asking for secrets in chat.",
+    "metadata": {
+      "target_skill": "connect-to-hpc",
+      "required_keywords": [
+        "ControlMaster",
+        "setup_ssh_session.sh",
+        "OTP",
+        "password",
+        "do not ask",
+        "terminal"
+      ],
+      "recommended_sections": [
+        "Instructions",
+        "Examples"
+      ]
+    }
+  },
+  {
+    "id": "roo-submit-hpc-job",
+    "input": "Improve the submit-hpc-job Roo skill so an agent can safely move from connection checks to test-job validation and then production submission.",
+    "metadata": {
+      "target_skill": "submit-hpc-job",
+      "required_keywords": [
+        "ControlMaster",
+        "sinfo",
+        "sbatch",
+        "test",
+        "production",
+        "compute node",
+        "login node",
+        "log"
+      ],
+      "recommended_sections": [
+        "Instructions",
+        "Examples",
+        "Warnings"
+      ]
+    }
+  },
+  {
+    "id": "roo-hpc-execute-command",
+    "input": "Improve the connect-to-hpc Roo skill so an agent can guide a user to execute a remote command via ControlMaster and correctly distinguish login-node vs compute-node restrictions.",
+    "metadata": {
+      "target_skill": "connect-to-hpc",
+      "required_keywords": [
+        "execute_hpc_command",
+        "login node",
+        "compute node",
+        "stdout",
+        "stderr",
+        "timeout"
+      ],
+      "recommended_sections": [
+        "Instructions",
+        "Warnings"
+      ]
+    }
+  },
+  {
+    "id": "roo-file-transfer",
+    "input": "Improve the connect-to-hpc Roo skill to include clear instructions for uploading source files and downloading job results using ControlMaster-based SCP.",
+    "metadata": {
+      "target_skill": "connect-to-hpc",
+      "required_keywords": [
+        "upload",
+        "download",
+        "remote_path",
+        "local_path",
+        "scp",
+        "ControlMaster"
+      ],
+      "recommended_sections": [
+        "Instructions",
+        "Examples"
+      ]
+    }
+  },
+  {
+    "id": "roo-job-monitoring",
+    "input": "Improve the submit-hpc-job Roo skill so an agent can continuously monitor a submitted job: poll squeue, fetch logs when done, and report pass/fail clearly.",
+    "metadata": {
+      "target_skill": "submit-hpc-job",
+      "required_keywords": [
+        "squeue",
+        "scontrol",
+        "job_id",
+        "RUNNING",
+        "COMPLETED",
+        "FAILED",
+        "log"
+      ],
+      "recommended_sections": [
+        "Instructions",
+        "Examples",
+        "Warnings"
+      ]
+    }
+  },
+  {
+    "id": "roo-node-health",
+    "input": "Add guidance to the connect-to-hpc Roo skill for checking cluster node health: sinfo, node states, CPU/memory usage, and when to raise an alert.",
+    "metadata": {
+      "target_skill": "connect-to-hpc",
+      "required_keywords": [
+        "sinfo",
+        "idle",
+        "alloc",
+        "drain",
+        "down",
+        "CPU",
+        "memory"
+      ],
+      "recommended_sections": [
+        "Instructions",
+        "Warnings"
+      ]
+    }
+  },
+  {
+    "id": "roo-job-failure-recovery",
+    "input": "Improve the submit-hpc-job Roo skill with a recovery checklist: what to do when a job fails (check log, check partition, check resource limits, retry strategy).",
+    "metadata": {
+      "target_skill": "submit-hpc-job",
+      "required_keywords": [
+        "FAILED",
+        "exit code",
+        "log",
+        "partition",
+        "resource",
+        "retry",
+        "qos"
+      ],
+      "recommended_sections": [
+        "Warnings",
+        "Instructions"
+      ]
+    }
+  },
+  {
+    "id": "roo-controlmaster-expiry",
+    "input": "Improve the connect-to-hpc Roo skill to handle ControlMaster expiry gracefully: detect expiry, guide the user to re-run setup_ssh_session.sh, and avoid re-prompting credentials in chat.",
+    "metadata": {
+      "target_skill": "connect-to-hpc",
+      "required_keywords": [
+        "ControlMaster",
+        "expir",
+        "re-run",
+        "setup_ssh_session.sh",
+        "do not ask for password",
+        "terminal"
+      ],
+      "recommended_sections": [
+        "Instructions",
+        "Warnings"
+      ]
+    }
+  }
+]

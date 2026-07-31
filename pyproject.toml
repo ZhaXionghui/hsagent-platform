@@ -1,0 +1,17 @@
+[project]
+name = "hsagent-platform"
+version = "0.1.1"
+requires-python = ">=3.11"
+dependencies = [
+  "fastmcp>=2.0; sys_platform != 'win32'",
+  "fastmcp[fastapi,httpx,cli]>=2.0; sys_platform == 'win32'",
+  "paramiko>=3.0",
+  "uvicorn>=0.30"
+]
+
+[project.scripts]
+hsagent-bridge = "hsagent_bridge.__main__:main"
+hsagent-relay = "hsagent_relay.server:main"
+
+[tool.setuptools.packages.find]
+include = ["hsagent", "hsagent.*", "hsagent_*"]

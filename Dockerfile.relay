@@ -1,0 +1,19 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+ENV HSAGENT_RELAY_STATE_DIR=/var/lib/hsagent/relay
+ENV HSAGENT_BUNDLE_DIR=/app/workspace/agent-bundle
+
+COPY pyproject.toml /app/pyproject.toml
+COPY hsagent /app/hsagent
+COPY hsagent_relay /app/hsagent_relay
+COPY workspace/agent-bundle /app/workspace/agent-bundle
+
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir .
+
+EXPOSE 8765
+
+CMD ["hsagent-relay", "http", "8765"]

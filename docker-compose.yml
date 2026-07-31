@@ -1,0 +1,76 @@
+# =============================================================================
+# HSAgent docker-compose.yml
+#
+# 服务说明：
+#   base-builder  — 仅用于（重）构建基础镜像，日常不启动，按需手动执行
+#   hpc-ide       — 开发/测试主服务，FROM hsagent-base 快速构建
+#
+# 常用命令：
+#
+#   # 首次 or 需要重建基础镜像时（耗时，含 Python 编译）：
+#   docker compose build base-builder
+#
+#   # 日常开发启动（秒级，基础镜像已缓存）：
+#   bash start.sh
+#   # 或手动：
+#   docker compose up --build hpc-ide
+#
+#   # 后台运行：
+#   docker compose up --build -d hpc-ide
+#
+#   # 停止：
+#   docker compose down
+# =============================================================================
+
+services:
+
+  # --------------------------------------------------------------------------
+  # base-builder: 只用于构建/重建基础镜像 hsagent-base:latest
+  # 不暴露端口，不挂载 volume，不会被 `docker compose up` 默认启动
+  # 使用: docker compose build base-builder
+  # --------------------------------------------------------------------------
+  base-builder:
+    build:
+      context: .
+      dockerfile: Dockerfile.base
+    image: hsagent-base:latest
+    profiles:
+      - base
+    # 不需要运行，只用于 build & tag 镜像
+    command: ["echo", "hsagent-base built successfully"]
+
+  # --------------------------------------------------------------------------
+  # hpc-ide: 主开发/测试服务
+  # 依赖 hsagent-base:latest，代码层快速构建（< 1 min）
+  # --------------------------------------------------------------------------
+  hpc-ide:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hsagent-dev:latest
+    container_name: hpc-ide
+    depends_on: []
+    ports:
+      - "8080:8080"
+    environment:
+      - PASSWORD=${PASSWORD:-admin123}
+      - HPC_HOST=${HPC_HOST:-login.example.com}
+      - HPC_USER=${HPC_USER:-your-username}
+      - HPC_PASSWORD=${HPC_PASSWORD:-}
+      - HPC_PORT=${HPC_PORT:-22}
+      - HPC_VERIFICATION_CODE=${HPC_VERIFICATION_CODE:-}
+      # HSAgent 核心目录
+      - HSAGENT_STATE_DIR=/var/lib/hsagent
+      - HSAGENT_WORKSPACE_DIR=/home/coder/project/hsagent
+      # 演化持久化目录（挂载到 var/hsagent/evolution，跨重启保留 lineage）
+      - HSAGENT_EVOLUTION_DIR=/var/lib/hsagent/evolution
+      # Roo skills workspace（对应 .roo/ 挂载路径）
+      - HSAGENT_ROO_WORKSPACE_DIR=/home/coder/project/.roo
+    volumes:
+      # 项目 workspace（含 hsagent/ 工作区 + .roo/ skills）
+      - ./workspace:/home/coder/project
+      # mcp-server 代码（开发时热更新）
+      - ./mcp-server:/home/coder/mcp-server
+      # HSAgent 状态持久化（task store / episodic memory / evolution lineage / snapshots）
+      - ./var/hsagent:/var/lib/hsagent
+    restart: unless-stopped

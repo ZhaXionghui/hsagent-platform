@@ -1,0 +1,10 @@
+{
+    "workbench.colorTheme": "Default Dark Modern",
+    "editor.fontSize": 14,
+    "security.workspace.trust.enabled": false,
+    "workbench.startupEditor": "none",
+    // 隐藏掉一些不必要的侧边栏，突出 AI
+    "workbench.activityBar.visible": true,
+    // 自动配置 Roo Code 的模型（如果允许）
+    "roo-cline.allowedCommands": ["python3", "ls", "sbatch", "squeue", "cat"]
+}

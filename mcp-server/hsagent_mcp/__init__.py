@@ -1,0 +1,1 @@
+"""HSAgent MCP package."""

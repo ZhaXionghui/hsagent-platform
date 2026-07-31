@@ -1,0 +1,120 @@
+# =============================================================================
+# hsagent-base — 基础运行环境镜像
+#
+# 包含内容：
+#   - code-server 4.112.0-ubuntu（固定版本）
+#   - Python 3.12（源码编译，安装至 /usr/local/python3.12）
+#   - /opt/venv 虚拟环境（含 mcp / fastmcp / paramiko / pexpect / psutil 等基础依赖）
+#   - 系统工具：openssh-client / sshfs / locales / 中文字体
+#   - 中文语言包（VS Code 插件）
+#
+# 不包含：
+#   - 任何业务 Python 代码（mcp-server / hsagent / a-evolve）
+#   - 任何 .vsix 插件（Roo-Code / monitor）
+#   - entrypoint.sh / settings.json 等运行时配置
+#
+# 构建命令（仅需偶尔重建）：
+#   docker build -f Dockerfile.base -t hsagent-base:latest .
+#   docker build -f Dockerfile.base -t hsagent-base:$(date +%Y%m%d) .
+#
+# 推送到本地 registry（可选）：
+#   docker tag hsagent-base:latest localhost:5000/hsagent-base:latest
+#   docker push localhost:5000/hsagent-base:latest
+# =============================================================================
+
+FROM codercom/code-server:4.112.0-ubuntu
+
+# --------------------------------------------------------------------------
+# 环境变量
+# --------------------------------------------------------------------------
+ENV VSCODE_WEBVIEW_EXTERNAL_ENDPOINT=http://localhost:8080
+ENV VSCODE_WEBVIEW_RESOURCES_PATH=/home/coder/.local/share/code-server
+ENV DEBIAN_FRONTEND=noninteractive
+ENV LANG=zh_CN.UTF-8 \
+    LC_ALL=zh_CN.UTF-8 \
+    TZ=Asia/Shanghai
+
+USER root
+
+# --------------------------------------------------------------------------
+# 1. 系统镜像源 → 中科大
+# --------------------------------------------------------------------------
+RUN sed -i 's/archive.ubuntu.com/mirrors.ustc.edu.cn/g' /etc/apt/sources.list && \
+    sed -i 's/security.ubuntu.com/mirrors.ustc.edu.cn/g' /etc/apt/sources.list
+
+# --------------------------------------------------------------------------
+# 2. 系统依赖（Python 编译依赖 + 工具链）
+# --------------------------------------------------------------------------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential libssl-dev zlib1g-dev libbz2-dev \
+    libreadline-dev libsqlite3-dev wget curl llvm \
+    libncurses5-dev libncursesw5-dev xz-utils tk-dev \
+    libffi-dev liblzma-dev git \
+    openssh-client iputils-ping \
+    sshfs \
+    locales fonts-noto-cjk \
+    && locale-gen zh_CN.UTF-8 \
+    && update-locale LANG=zh_CN.UTF-8 \
+    && rm -rf /var/lib/apt/lists/*
+
+# --------------------------------------------------------------------------
+# 3. 编译安装 Python 3.12（中科大源加速）
+# --------------------------------------------------------------------------
+RUN wget https://mirrors.ustc.edu.cn/python/3.12.0/Python-3.12.0.tgz -O /tmp/Python-3.12.0.tgz && \
+    tar -xf /tmp/Python-3.12.0.tgz -C /tmp && \
+    cd /tmp/Python-3.12.0 && \
+    ./configure \
+        --prefix=/usr/local/python3.12 \
+        --enable-optimizations \
+        --enable-shared \
+        LDFLAGS="-Wl,-rpath=/usr/local/python3.12/lib" && \
+    make -j "$(nproc)" && \
+    make altinstall && \
+    rm -rf /tmp/Python-3.12.0 /tmp/Python-3.12.0.tgz
+
+# --------------------------------------------------------------------------
+# 4. 建立 Python 软链接 + 动态库路径
+# --------------------------------------------------------------------------
+RUN ln -sf /usr/local/python3.12/bin/python3.12 /usr/bin/python3 && \
+    ln -sf /usr/local/python3.12/bin/python3.12 /usr/bin/python && \
+    ln -sf /usr/local/python3.12/bin/pip3.12    /usr/bin/pip3 && \
+    ln -sf /usr/local/python3.12/bin/pip3.12    /usr/bin/pip && \
+    echo "/usr/local/python3.12/lib" > /etc/ld.so.conf.d/python3.12.conf && \
+    ldconfig && \
+    python --version && python3 --version && pip --version
+
+# --------------------------------------------------------------------------
+# 5. 创建 /opt/venv 虚拟环境
+# --------------------------------------------------------------------------
+ENV VIRTUAL_ENV=/opt/venv
+RUN python3 -m venv $VIRTUAL_ENV
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
+
+# --------------------------------------------------------------------------
+# 6. 配置 PyPI 镜像 → 安装基础 Python 依赖
+# --------------------------------------------------------------------------
+RUN pip3 config set global.index-url https://mirrors.ustc.edu.cn/pypi/simple/ && \
+    pip3 config set global.trusted-host mirrors.ustc.edu.cn
+
+RUN pip3 install --no-cache-dir \
+    mcp[cli] fastmcp paramiko pexpect psutil \
+    openai anthropic
+
+# --------------------------------------------------------------------------
+# 7. 安装 VS Code 中文语言包（只安装一次）
+# --------------------------------------------------------------------------
+RUN code-server --install-extension MS-CEINTL.vscode-language-pack-zh-hans
+
+# --------------------------------------------------------------------------
+# 8. 修正 /opt/venv 归属 & 切换回 coder 用户
+# --------------------------------------------------------------------------
+RUN chown -R coder:coder /opt/venv
+
+USER coder
+
+# --------------------------------------------------------------------------
+# 基础镜像不设 ENTRYPOINT / CMD，由上层镜像覆盖
+# --------------------------------------------------------------------------
+LABEL org.opencontainers.image.title="hsagent-base" \
+      org.opencontainers.image.description="code-server + Python 3.12 base image for HSAgent" \
+      org.opencontainers.image.version="1.0"

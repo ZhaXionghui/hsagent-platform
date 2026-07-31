@@ -1,0 +1,37 @@
+# 忽略Git
+.git
+.gitignore
+.github
+
+# 环境 & 虚拟环境
+.env
+.env.*
+.venv
+venv/
+ENV/
+env/
+
+# 编辑器
+.idea
+.vscode
+*.swp
+*.swo
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+
+# 构建缓存
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# 构建目录
+dist/
+build/
+*.egg-info/
+
+Roo-Code/
+monitor/

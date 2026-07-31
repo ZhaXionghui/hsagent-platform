@@ -1,0 +1,27 @@
+[
+  {
+    "id": "connect-controlmaster",
+    "category": "connection",
+    "description": "Verify HSAgent can detect a ready ControlMaster session and report connection metadata."
+  },
+  {
+    "id": "execute-remote-command",
+    "category": "command",
+    "description": "Run a harmless remote command and validate stdout/stderr capture."
+  },
+  {
+    "id": "file-transfer-roundtrip",
+    "category": "transfer",
+    "description": "Upload a file to the HPC workdir, then download it back and compare results."
+  },
+  {
+    "id": "submit-test-job",
+    "category": "job",
+    "description": "Submit a short test job through Slurm and record the returned job id."
+  },
+  {
+    "id": "monitor-summary",
+    "category": "monitoring",
+    "description": "Summarize node state, queue backlog, and alert counts using unified monitor contracts."
+  }
+]
