@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>ZXH 工作台</title>
+  <rect width="64" height="64" rx="17" fill="#315cff"/>
+  <g fill="#fff">
+    <rect x="8" y="34" width="29" height="4" rx="2"/>
+    <rect x="12" y="21" width="5" height="9" rx="2"/>
+    <path d="M31 18.5a6 6 0 0 0-6.9 7.8l-5.6 5.6a2.1 2.1 0 0 0 3 3l5.6-5.6a6 6 0 0 0 7.8-6.9l-4 4-3.9-3.9z"/>
+    <circle cx="46" cy="17.5" r="4.5"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.5 29v5M12 38v13m21-13v13M12 47h21"/>
+    <path d="M46 28v12m0 0-3.5 11M46 40l6.5 10M46 29l7 6v5M44.5 28.5 39 34h-6"/>
+  </g>
+</svg>

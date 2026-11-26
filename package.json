@@ -1,0 +1,33 @@
+{
+  "name": "dsh-plugin-zxh-workbench",
+  "version": "0.5.1",
+  "private": true,
+  "description": "ZXH 工作台：原生会话控制台、可选右侧栏、服务器连接管理与 Ascend C 独立 Agent。",
+  "type": "module",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./agent": "./agent.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "client.js", "agent.js", "lib", "knowledge", "cordis.patch.yml", "locale/*.json", "icon.svg", "assets/zxh-workbench-logo.png", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar-right", "@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-client-ui-workspace", "@deepseek-ai/dsh-api-session-controller"]
+    }
+  }
+}
