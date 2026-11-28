@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "ZXH 工作台",
-    "description": "会话视图工作台，提供可选右侧栏入口、WSL SSH / Teleport 服务器管理及独立的 Ascend C 算子开发 Agent。"
+    "description": "会话视图工作台，提供可选右侧栏入口、WSL / macOS / Linux OpenSSH 与 Teleport 服务器管理，以及独立的 Ascend C 算子开发 Agent。"
   }
 }

@@ -16,7 +16,7 @@ window.__ModuleLoader__.load({
         sidebarSettingsRetry: '重试读取设置', sidebarSettingsError: '右侧栏入口设置未能应用，请重试。',
         sidebarSettingsUnsupported: '当前后台未接受界面设置请求，可能尚未加载新版插件。请完整退出并重新打开 DeepSeek Harness 后重试。',
         serverFeatureTitle: '服务器连接与管理',
-        serverFeatureText: '保存服务器配置，使用 WSL SSH 或本机 Teleport 连接，查看状态和服务器信息。',
+        serverFeatureText: '保存服务器配置，使用 WSL、macOS、Linux OpenSSH 或本机 Teleport 连接，查看状态和服务器信息。',
         ascendcTitle: 'Ascend C 算子开发 Agent',
         ascendcFeatureText: '在专用 Agent 会话中完成需求梳理、算子实现、验证与性能迭代。无需先连接服务器。',
         openAscendc: '进入算子开发', createAscendcSession: '创建算子开发会话', creatingSession: '正在创建会话…',
@@ -37,10 +37,14 @@ window.__ModuleLoader__.load({
         addServer: '添加服务器', refresh: '刷新', loading: '正在读取…',
         newServer: '新服务器', editServer: '编辑服务器',
         name: '名称', host: '地址或 SSH 别名', username: '用户名', port: '端口',
-        connectionType: '连接方式', sshConnection: 'WSL SSH', tshConnection: 'Teleport（本机 tsh）',
+        connectionType: '连接方式', sshConnection: 'WSL SSH', macSshConnection: 'macOS SSH', linuxSshConnection: 'Linux SSH', tshConnection: 'Teleport（本机 tsh）',
         tshHost: 'Teleport 节点名称或地址', tshHostPlaceholder: '例如：ascend-dev-01',
         tshUserPlaceholder: '远程登录用户名，可留空',
         tshProfileHint: '请先在本机 Teleport Connect 或通过 tsh login 登录。工作台复用 Windows 本机已登录的 tsh，不代为登录，也不使用 WSL、密钥文件或已保存密码。',
+        macSshProfileHint: '使用 macOS 自带的 /usr/bin/ssh 建立 ControlMaster 主连接，后续命令通过 ssh -S 复用。密码和动态口令只在认证框输入并交给本机 ssh，不保存，也不进入 AI 对话。',
+        linuxSshProfileHint: '使用 Linux 自带的 /usr/bin/ssh 建立 ControlMaster 主连接，后续命令通过 ssh -S 复用。密码和动态口令只在认证框输入并交给本机 ssh，不保存，也不进入 AI 对话。',
+        nativeCardHint: '系统 OpenSSH，主连接可复用',
+        nativeUserPlaceholder: '留空则使用本机 SSH 配置', nativeKeyPlaceholder: '~/.ssh/id_ed25519',
         distro: 'WSL 发行版', identityFile: '密钥文件路径（可选）',
         connectTimeoutSeconds: '建立连接超时（秒）', connectionDurationMinutes: '连接有效时长（分钟）',
         namePlaceholder: '例如：实验室集群', hostPlaceholder: 'login.example.edu 或 my-cluster',
@@ -72,7 +76,7 @@ window.__ModuleLoader__.load({
         passwordFilledHint: '已发送保存的登录密码，后续认证请按服务器提示完成。',
         passwordUnavailable: '已保存密码暂不可用，请重新保存或手动输入。',
         passwordFailed: '密码自动填充未完成或未通过验证，请更新密码或手动输入。不会自动反复重试。',
-        moduleUnavailable: '此模块已移除，请选择其他页面。', overviewSummary: '通过 WSL SSH 或本机已登录的 Teleport 连接服务器',
+        moduleUnavailable: '此模块已移除，请选择其他页面。', overviewSummary: '通过 WSL、macOS、Linux OpenSSH 或本机已登录的 Teleport 连接服务器',
         extensionCount: '已注册模块', selectionHint: '选择服务器上的“连接”，按提示完成登录。',
       },
       en: {
@@ -83,7 +87,7 @@ window.__ModuleLoader__.load({
         sidebarSettingsRetry: 'Retry settings', sidebarSettingsError: 'The right sidebar setting could not be applied. Please try again.',
         sidebarSettingsUnsupported: 'The running backend did not accept the interface settings request and may not have loaded the updated plugin. Fully quit and reopen DeepSeek Harness, then try again.',
         serverFeatureTitle: 'Server connection and management',
-        serverFeatureText: 'Save server profiles, connect through WSL SSH or local Teleport, and inspect status and server information.',
+        serverFeatureText: 'Save server profiles, connect through WSL, macOS or Linux OpenSSH or local Teleport, and inspect status and server information.',
         ascendcTitle: 'Ascend C Operator Development Agent',
         ascendcFeatureText: 'Define requirements, implement operators, validate and iterate on performance in a dedicated Agent session. No server connection is required to begin.',
         openAscendc: 'Open operator development', createAscendcSession: 'Create operator development session', creatingSession: 'Creating session…',
@@ -104,10 +108,14 @@ window.__ModuleLoader__.load({
         addServer: 'Add server', refresh: 'Refresh', loading: 'Loading…',
         newServer: 'New server', editServer: 'Edit server',
         name: 'Name', host: 'Hostname or SSH alias', username: 'Username', port: 'Port',
-        connectionType: 'Connection type', sshConnection: 'WSL SSH', tshConnection: 'Teleport (local tsh)',
+        connectionType: 'Connection type', sshConnection: 'WSL SSH', macSshConnection: 'macOS SSH', linuxSshConnection: 'Linux SSH', tshConnection: 'Teleport (local tsh)',
         tshHost: 'Teleport node name or address', tshHostPlaceholder: 'For example: ascend-dev-01',
         tshUserPlaceholder: 'Remote login user, optional',
         tshProfileHint: 'First sign in on this computer using Teleport Connect or tsh login. The workbench reuses the signed-in Windows tsh session. It does not sign in for you or use WSL, key files or saved passwords.',
+        macSshProfileHint: 'Uses the macOS OpenSSH client at /usr/bin/ssh. The first session is a ControlMaster; later commands reuse it with ssh -S. Passwords and one-time codes are typed in the authentication panel, handed only to the local ssh process, never saved and never sent to the AI.',
+        linuxSshProfileHint: 'Uses the Linux OpenSSH client at /usr/bin/ssh. The first session is a ControlMaster; later commands reuse it with ssh -S. Passwords and one-time codes are typed in the authentication panel, handed only to the local ssh process, never saved and never sent to the AI.',
+        nativeCardHint: 'System OpenSSH, multiplexed master',
+        nativeUserPlaceholder: 'Leave blank to use the local SSH configuration', nativeKeyPlaceholder: '~/.ssh/id_ed25519',
         distro: 'WSL distribution', identityFile: 'Key file path (optional)',
         connectTimeoutSeconds: 'Connection timeout (seconds)', connectionDurationMinutes: 'Connection lifetime (minutes)',
         namePlaceholder: 'For example: Lab cluster', hostPlaceholder: 'login.example.edu or my-cluster',
@@ -139,7 +147,7 @@ window.__ModuleLoader__.load({
         passwordFilledHint: 'The saved login password was sent. Follow the server prompts to finish authentication.',
         passwordUnavailable: 'The saved password is unavailable. Save it again or enter a response manually.',
         passwordFailed: 'Password autofill could not finish or authentication was rejected. Update the password or enter it manually. Automatic retries are disabled.',
-        moduleUnavailable: 'This module was removed. Select another page.', overviewSummary: 'Connect through WSL SSH or a signed-in local Teleport session',
+        moduleUnavailable: 'This module was removed. Select another page.', overviewSummary: 'Connect through WSL, macOS or Linux OpenSSH, or a signed-in local Teleport session',
         extensionCount: 'Registered modules', selectionHint: 'Choose Connect on a server and follow its login prompts.',
       },
     };
@@ -538,36 +546,48 @@ window.__ModuleLoader__.load({
 
         function ProfileForm({ server, save, close, pending }) {
           const [draft, setDraft] = React.useState(() => ({ name: '', connectionType: 'ssh', host: '', username: '', port: 22, wslDistro: 'Ubuntu-22.04', identityFile: '', connectTimeoutSeconds: 15, connectionDurationMinutes: 0, ...server }));
-          const isTeleport = draft.connectionType === 'tsh';
+          const connectionType = ['ssh', 'tsh', 'mac-ssh', 'linux-ssh'].includes(draft.connectionType) ? draft.connectionType : 'ssh';
+          const isTeleport = connectionType === 'tsh';
+          const isNative = connectionType === 'mac-ssh' || connectionType === 'linux-ssh';
+          const isWsl = connectionType === 'ssh';
           const change = name => event => setDraft(previous => ({ ...previous, [name]: event.target.value }));
           const limits = { port: [0, 65535], connectTimeoutSeconds: [1, 300], connectionDurationMinutes: [0, 10080] };
           const field = (name, label, extra = {}) => h('label', { key: name, className: `zxh-wb-field${extra.wide ? ' wide' : ''}` },
             h('span', null, t(label)), h('input', {
               name, value: draft[name] ?? '', onChange: change(name), autoComplete: 'off',
-              required: ['name', 'host', 'wslDistro', 'connectTimeoutSeconds', 'connectionDurationMinutes'].includes(name),
+              required: ['name', 'host', 'connectTimeoutSeconds', 'connectionDurationMinutes'].includes(name) || (name === 'wslDistro' && isWsl),
               type: limits[name] ? 'number' : 'text', min: limits[name]?.[0], max: limits[name]?.[1], step: limits[name] ? 1 : undefined,
               placeholder: extra.placeholder ? t(extra.placeholder) : undefined,
               disabled: pending,
             }));
+          const hintKey = isTeleport ? 'tshProfileHint' : connectionType === 'mac-ssh' ? 'macSshProfileHint' : connectionType === 'linux-ssh' ? 'linuxSshProfileHint' : 'profileHint';
           return h('section', { className: 'zxh-wb-card' },
             h('h3', null, t(server ? 'editServer' : 'newServer')),
             h('form', { className: 'zxh-wb-form', onSubmit: event => {
               event.preventDefault();
-              save({ ...draft, connectionType: isTeleport ? 'tsh' : 'ssh', port: isTeleport ? 22 : Number(draft.port),
-                ...(isTeleport ? { identityFile: '', wslDistro: '' } : {}),
-                connectTimeoutSeconds: Number(draft.connectTimeoutSeconds), connectionDurationMinutes: Number(draft.connectionDurationMinutes) });
+              save({
+                id: draft.id, name: draft.name, host: draft.host, username: draft.username, connectionType,
+                port: isTeleport ? 22 : Number(draft.port),
+                identityFile: isTeleport ? '' : (draft.identityFile || ''),
+                wslDistro: isWsl ? draft.wslDistro : '',
+                connectTimeoutSeconds: Number(draft.connectTimeoutSeconds),
+                connectionDurationMinutes: Number(draft.connectionDurationMinutes),
+              });
             } },
               h('div', { className: 'zxh-wb-fields' },
                 field('name', 'name', { wide: true, placeholder: 'namePlaceholder' }),
                 h('label', { className: 'zxh-wb-field wide' }, h('span', null, t('connectionType')),
-                  h('select', { name: 'connectionType', value: isTeleport ? 'tsh' : 'ssh', onChange: change('connectionType'), disabled: pending },
-                    h('option', { value: 'ssh' }, t('sshConnection')), h('option', { value: 'tsh' }, t('tshConnection')))),
+                  h('select', { name: 'connectionType', value: connectionType, onChange: change('connectionType'), disabled: pending },
+                    h('option', { value: 'ssh' }, t('sshConnection')),
+                    h('option', { value: 'mac-ssh' }, t('macSshConnection')),
+                    h('option', { value: 'linux-ssh' }, t('linuxSshConnection')),
+                    h('option', { value: 'tsh' }, t('tshConnection')))),
                 field('host', isTeleport ? 'tshHost' : 'host', { wide: true, placeholder: isTeleport ? 'tshHostPlaceholder' : 'hostPlaceholder' }),
-                field('username', 'username', { placeholder: isTeleport ? 'tshUserPlaceholder' : 'userPlaceholder' }),
-                !isTeleport ? field('port', 'port') : null, !isTeleport ? field('wslDistro', 'distro', { wide: true }) : null,
-                !isTeleport ? field('identityFile', 'identityFile', { wide: true, placeholder: 'keyPlaceholder' }) : null,
+                field('username', 'username', { placeholder: isTeleport ? 'tshUserPlaceholder' : isNative ? 'nativeUserPlaceholder' : 'userPlaceholder' }),
+                !isTeleport ? field('port', 'port') : null, isWsl ? field('wslDistro', 'distro', { wide: true }) : null,
+                !isTeleport ? field('identityFile', 'identityFile', { wide: true, placeholder: isNative ? 'nativeKeyPlaceholder' : 'keyPlaceholder' }) : null,
                 field('connectTimeoutSeconds', 'connectTimeoutSeconds'), field('connectionDurationMinutes', 'connectionDurationMinutes')),
-              h('p', { className: 'zxh-wb-muted' }, t(isTeleport ? 'tshProfileHint' : 'profileHint')),
+              h('p', { className: 'zxh-wb-muted' }, t(hintKey)),
               h('p', { className: 'zxh-wb-muted' }, t('connectionTimeHint')),
               h('div', { className: 'zxh-wb-actions' }, h(Button, { type: 'submit', primary: true, disabled: pending }, t(pending ? 'saving' : 'save')), h(Button, { onClick: close, disabled: pending }, t('cancel')))));
         }
@@ -752,17 +772,19 @@ window.__ModuleLoader__.load({
             data.servers.map(server => {
               const connection = data.connections.find(item => item.id === server.id) || { state: 'disconnected' };
               const isTeleport = server.connectionType === 'tsh';
-              const passwordSaved = !isTeleport && Array.isArray(data.savedPasswords) && data.savedPasswords.includes(server.id);
+              const isNative = server.connectionType === 'mac-ssh' || server.connectionType === 'linux-ssh';
+              const connectionLabel = isTeleport ? 'tshConnection' : server.connectionType === 'mac-ssh' ? 'macSshConnection' : server.connectionType === 'linux-ssh' ? 'linuxSshConnection' : 'sshConnection';
+              const passwordSaved = !isTeleport && !isNative && Array.isArray(data.savedPasswords) && data.savedPasswords.includes(server.id);
               const active = activeStates.has(connection.state);
               const busy = !!pending;
               return h('section', { key: server.id, className: 'zxh-wb-card', 'data-zxh-server': server.id },
                 h('div', { className: 'zxh-wb-server-title' }, h(ServerIcon), h('strong', null, server.name),
-                  h('span', { className: 'zxh-wb-badge' }, t(isTeleport ? 'tshConnection' : 'sshConnection')),
+                  h('span', { className: 'zxh-wb-badge' }, t(connectionLabel)),
                   h('span', { className: 'zxh-wb-badge', 'data-state': connection.state }, t(connection.state)),
                   passwordSaved ? h('span', { className: 'zxh-wb-badge' }, t('passwordSavedBadge')) : null),
                 h('div', { className: 'zxh-wb-meta zxh-wb-muted' },
                   h('span', null, `${server.username ? `${server.username}@` : ''}${server.host}${!isTeleport && server.port ? `:${server.port}` : ''}`),
-                  !isTeleport ? h('span', null, server.wslDistro) : h('span', null, t('tshProfileHint')),
+                  isTeleport ? h('span', null, t('tshProfileHint')) : isNative ? h('span', null, t('nativeCardHint')) : h('span', null, server.wslDistro),
                   connection.message ? h('span', null, connection.message) : null,
                   connection.connectedAt ? h('span', null, `${t('connectedAt')} · ${formatTime(connection.connectedAt)}`) : null,
                   connection.state === 'connected' ? h('span', null, `${t('expiresAt')} · ${connection.expiresAt ? formatTime(connection.expiresAt) : t('manualDisconnect')}`) : null,
@@ -775,14 +797,14 @@ window.__ModuleLoader__.load({
                     h(Button, { onClick: () => run('status', { id: server.id }, () => setNotice(t('updated'))), disabled: busy }, t('check')),
                     h(Button, { onClick: () => run('info', { id: server.id }), disabled: busy || connection.state !== 'connected' }, t('refreshInfo'))),
                   h('div', { className: 'zxh-wb-actions' },
-                    !isTeleport ? h(Button, { onClick: () => { setPasswordEditing(server.id); setEditing(undefined); setPasswordRemoving(''); }, disabled: busy }, t(passwordSaved ? 'updatePassword' : 'savePassword')) : null,
+                    !isTeleport && !isNative ? h(Button, { onClick: () => { setPasswordEditing(server.id); setEditing(undefined); setPasswordRemoving(''); }, disabled: busy }, t(passwordSaved ? 'updatePassword' : 'savePassword')) : null,
                     passwordSaved ? h(Button, { onClick: () => { setPasswordRemoving(server.id); setPasswordEditing(''); }, disabled: busy }, t('removePassword')) : null,
                     h(Button, { onClick: () => { setEditing(server); setPasswordEditing(''); }, disabled: busy }, t('edit')),
                     h(Button, { danger: true, onClick: () => { setRemoving(server.id); setPasswordEditing(''); }, disabled: busy }, t('remove')))),
-                !isTeleport && passwordEditing === server.id ? h(PasswordEditor, { key: server.id, id: server.id, name: server.name, visible, pending: busy,
+                !isTeleport && !isNative && passwordEditing === server.id ? h(PasswordEditor, { key: server.id, id: server.id, name: server.name, visible, pending: busy,
                   close: () => setPasswordEditing(''),
                   save: password => run('password-save', { id: server.id, password }, () => { setPasswordEditing(''); setNotice(t('passwordSavedNotice')); }) }) : null,
-                !isTeleport && passwordRemoving === server.id ? h('div', { className: 'zxh-wb-confirm' }, h('p', null, t('removePasswordQuestion')),
+                !isTeleport && !isNative && passwordRemoving === server.id ? h('div', { className: 'zxh-wb-confirm' }, h('p', null, t('removePasswordQuestion')),
                   h('div', { className: 'zxh-wb-actions' }, h(Button, { danger: true, onClick: () => run('password-remove', { id: server.id }, () => { setPasswordRemoving(''); setNotice(t('passwordRemovedNotice')); }), disabled: busy }, t('confirmRemovePassword')),
                     h(Button, { onClick: () => setPasswordRemoving(''), disabled: busy }, t('cancel')))) : null,
                 connection.state === 'connected' ? h(BasicInfo, { connection }) : null,

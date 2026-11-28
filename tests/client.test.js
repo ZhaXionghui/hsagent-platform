@@ -946,6 +946,44 @@ test('filled password waits for the next prompt while failed autofill allows man
   client.dispose();
 });
 
+test('mac-ssh and linux-ssh are selectable and do not offer saved passwords', async () => {
+  const client = clientHarness();
+  const formNode = elements(serversTree(client, { editing: null }), element => element.type?.name === 'ProfileForm')[0];
+  client.hooks.states = []; client.hooks.forcedStates = undefined;
+  const panel = formNode.type(formNode.props);
+  const options = elements(panel, element => element.type === 'option');
+  assert.deepEqual(options.map(element => element.props.value), ['ssh', 'mac-ssh', 'linux-ssh', 'tsh']);
+  assert.deepEqual(options.map(element => element.props.children[0]), ['WSL SSH', 'macOS SSH', 'Linux SSH', 'Teleport（本机 tsh）']);
+  elements(panel, element => element.type === 'select')[0].props.onChange({ target: { value: 'linux-ssh' } });
+  const next = { ...client.hooks.states[0].value, name: 'Edge', host: 'edge.example', username: 'ada', identityFile: '~/.ssh/id_ed25519', connectTimeoutSeconds: '20' };
+  client.hooks.states = [];
+  client.hooks.forcedStates = new Map([[0, next]]);
+  const linux = formNode.type(formNode.props);
+  const names = elements(linux, element => element.type === 'input').map(element => element.props.name);
+  assert.equal(names.includes('wslDistro'), false);
+  assert.equal(names.includes('identityFile'), true);
+  assert.match(elements(linux, element => element.props?.name === 'identityFile')[0].props.placeholder, /~\/\.ssh\/id_ed25519/);
+  assert.match(elements(linux, element => element.type === 'p').flatMap(element => element.props.children).join(' '), /\/usr\/bin\/ssh/);
+  elements(linux, element => element.type === 'form')[0].props.onSubmit({ preventDefault() {} });
+  await new Promise(resolve => setImmediate(resolve));
+  const saved = client.calls.find(call => call.body?.action === 'save').body.server;
+  assert.equal(saved.connectionType, 'linux-ssh');
+  assert.equal(saved.identityFile, '~/.ssh/id_ed25519');
+  assert.equal(saved.wslDistro, '');
+  assert.equal(saved.port, 22);
+  assert.equal(Object.hasOwn(saved, 'password'), false);
+
+  const server = { id: 'cluster', name: 'Mac', host: 'mac.example', username: 'ada', connectionType: 'mac-ssh', port: 22, identityFile: '~/.ssh/id_ed25519' };
+  client.hooks.forcedStates = undefined;
+  const card = serversTree(client, { server, savedPasswords: ['cluster'], passwordEditing: 'cluster' });
+  const text = elements(card, element => element.type === 'span').flatMap(element => element.props.children).join(' ');
+  assert.match(text, /macOS SSH/);
+  assert.match(text, /系统 OpenSSH/);
+  assert.equal(elements(card, element => element.type?.name === 'PasswordEditor').length, 0);
+  assert.ok(!elements(card, element => element.type?.name === 'Button').some(element => /保存登录密码|更新登录密码/.test([].concat(element.props.children).join(''))));
+  client.dispose();
+});
+
 test('older list responses remain usable and storage failures stay visible', () => {
   const client = clientHarness();
   const legacy = serversTree(client);
