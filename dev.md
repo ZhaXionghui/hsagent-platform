@@ -1,11 +1,11 @@
 # ZXH 工作台开发记录
 
-本文同时维护当前架构、开发指南与历史验收记录。后续开发先读“开发指南与扩展规范”，再按实际变更更新对应接口和阶段记录。当前接口以源码 **v0.5.1 / DSH 0.2.2-rc.1** 为基线，官方在线文档更新后需要重新核对本机安装包。
+本文同时维护当前架构、开发指南与历史验收记录。后续开发先读“开发指南与扩展规范”，再按实际变更更新对应接口和阶段记录。当前接口以源码 **v0.5.2 / DSH 0.2.2-rc.1** 为基线，官方在线文档更新后需要重新核对本机安装包。
 
 ## 目标与边界
 
 - 适配本机 DeepSeek Harness 0.2.2-rc.1 nightly，构建 `c59d10aff167ad7eefead4b3a9082fb57c8fbfe8`，Node 24.21.0、Electron 44.7.0、Cordis 4.1。源码开发最低 Node 24.9。
-- 当前版本 v0.5.1 主入口为会话控制台，与聊天、轨迹并列，首页按“服务器连接与管理”“Ascend C 算子开发 Agent”两个功能卡片分流。控制台页头按 profile 保存可选右侧栏入口，默认关闭。服务器支持 WSL SSH、macOS / Linux 系统 OpenSSH（`mac-ssh`、`linux-ssh`）和 Windows 本机 Teleport tsh，算子 Agent 使用独立官方预设与新会话。
+- 当前版本 v0.5.2 主入口为会话控制台，与聊天、轨迹并列，首页按“服务器连接与管理”“Ascend C 算子开发 Agent”两个功能卡片分流。控制台页头按 profile 保存可选右侧栏入口，默认关闭。服务器支持 WSL SSH、macOS / Linux 系统 OpenSSH（`mac-ssh`、`linux-ssh`）和 Windows 本机 Teleport tsh，算子 Agent 使用独立官方预设与新会话。
 - 当前版本未加入文件传输、通用命令终端、作业调度、监控和插件市场；这些可作为后续独立需求接入，不改现有 hsagent 业务及 dsh-science。
 - Windows 原生 OpenSSH 不参与连接复用。WSL SSH 的 socket 必须位于 WSL Linux 文件系统，默认发行版 Ubuntu-22.04。macOS / Linux 使用 `/usr/bin/ssh` 的 ControlMaster，ControlPath 分别不超过 103 和 107 字节。
 - 只提交本目录。已有 hsagent 未提交内容不暂存、不覆盖。按阶段提交，最终集中验证。

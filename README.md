@@ -5,7 +5,7 @@
 <p><strong>DeepSeek Harness 原生会话工作台：服务器连接管理 · Ascend C 独立 Agent</strong></p>
 
 <p>
-  <a href="https://github.com/ZhaXionghui/hsagent-platform/releases/tag/dsh-plugin-v0.5.1"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-v0.5.1-blue" alt="版本 v0.5.1"></a>
+  <a href="https://github.com/Data-Bond/hsagent-platform/releases/tag/dsh-plugin-v0.5.2"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-v0.5.2-blue" alt="版本 v0.5.2"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-green" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/DSH-0.2.2--rc.1%20nightly-orange" alt="DSH 基线 0.2.2-rc.1 nightly">
   <img src="https://img.shields.io/badge/node-%3E%3D24.9.0-brightgreen" alt="Node.js >= 24.9.0">
@@ -51,12 +51,12 @@ ZXH 工作台是 DeepSeek Harness（DSH）的原生会话工作台插件。它�
 打开 DSH，进入 **插件 → 添加插件**，在“包名或地址”输入框粘贴以下链接，点击安装并按提示重新加载：
 
 ```
-https://raw.githubusercontent.com/ZhaXionghui/hsagent-platform/dsh-plugin-v0.5.1/dsh-plugin-zxh-workbench-0.5.1.tgz
+https://github.com/Data-Bond/hsagent-platform/releases/download/dsh-plugin-v0.5.2/dsh-plugin-zxh-workbench-0.5.2.tgz
 ```
 
-该链接指向 GitHub 标签 `dsh-plugin-v0.5.1` 上的安装包，版本固定、内容不变。升级时换成新版本的链接即可。
+该链接指向 GitHub Release `dsh-plugin-v0.5.2` 的安装包，版本固定、内容不变。升级时换成新版本的链接即可。同一文件也在标签上：`https://raw.githubusercontent.com/Data-Bond/hsagent-platform/dsh-plugin-v0.5.2/dsh-plugin-zxh-workbench-0.5.2.tgz`。
 
-如果你直接拿到了 `.tgz` 安装包文件，无需开发者的源码目录，在同一个输入框填本地路径即可，例如 `file:C:/Downloads/dsh-plugin-zxh-workbench-0.5.1.tgz`（换成实际下载位置）。
+如果你直接拿到了 `.tgz` 安装包文件，无需开发者的源码目录，在同一个输入框填本地路径即可，例如 `file:C:/Downloads/dsh-plugin-zxh-workbench-0.5.2.tgz`（换成实际下载位置）。
 
 **命令行**
 
@@ -64,7 +64,7 @@ https://raw.githubusercontent.com/ZhaXionghui/hsagent-platform/dsh-plugin-v0.5.1
 
 ```powershell
 $dshCli = Join-Path 'C:\Program Files\DeepSeek Harness' 'resources\runtime\cli\bin\dsh.cmd'
-& $dshCli plugin --profile desktop add 'https://raw.githubusercontent.com/ZhaXionghui/hsagent-platform/dsh-plugin-v0.5.1/dsh-plugin-zxh-workbench-0.5.1.tgz'
+& $dshCli plugin --profile desktop add 'https://github.com/Data-Bond/hsagent-platform/releases/download/dsh-plugin-v0.5.2/dsh-plugin-zxh-workbench-0.5.2.tgz'
 ```
 
 命令会安装并选入本插件，保留其他插件；安装包会被复制到 DSH 管理的包目录，不依赖下载缓存。
@@ -180,7 +180,7 @@ npm pack --dry-run
 npm pack
 ```
 
-`npm run build` 执行 JavaScript 语法与分发资源检查，插件以源码模块随包运行。`npm pack` 输出 `dsh-plugin-zxh-workbench-0.5.1.tgz`。每次发布先更新 `package.json` 版本，检查 `npm pack --dry-run` 的文件清单，再推送 `dsh-plugin` 分支并打上 `dsh-plugin-v<版本>` 标签，安装链接即随之更新。
+`npm run build` 执行 JavaScript 语法与分发资源检查，插件以源码模块随包运行。`npm pack` 输出 `dsh-plugin-zxh-workbench-0.5.2.tgz`。每次发布先更新 `package.json` 版本，检查 `npm pack --dry-run` 的文件清单，再推送分支并打上 `dsh-plugin-v<版本>` 标签，安装链接即随之更新。
 
 `agent.js` 和 `knowledge/ascendc.md` 是 Agent 必需的分发资源。请让用户数据目录、密码文件、密钥、证书和本机诊断文件留在各自用户数据目录中。
 
