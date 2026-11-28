@@ -12,7 +12,7 @@ const checkPublicText = (text, path) => {
 
 test('release keeps a runtime allowlist and excludes local user data and development evidence', async () => {
   const manifest = JSON.parse(await read('package.json'));
-  assert.equal(manifest.version, '0.5.1');
+  assert.equal(manifest.version, '0.5.2');
   assert.deepEqual([...manifest.files].sort(), [
     'index.js', 'client.js', 'agent.js', 'lib', 'knowledge', 'cordis.patch.yml', 'locale/*.json', 'icon.svg', 'assets/zxh-workbench-logo.png', 'README.md', 'LICENSE',
   ].sort());
@@ -70,7 +70,7 @@ test('release includes the display icon and 512px workbench logo', async () => {
 
 test('recipient instructions use a self-contained tarball and generic local paths', async () => {
   const readme = await read('README.md');
-  assert.match(readme, /file:C:\/Downloads\/dsh-plugin-zxh-workbench-0\.5\.1\.tgz/);
+  assert.match(readme, /file:C:\/Downloads\/dsh-plugin-zxh-workbench-0\.5\.2\.tgz/);
   assert.match(readme, /0\.2\.2-rc\.1/);
   assert.match(readme, /24\.9\.0/);
   assert.match(readme, /Chat \/ Trajectory/);

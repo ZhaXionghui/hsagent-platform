@@ -876,3 +876,19 @@ test('saving a replacement during a stale lookup retries the current password on
   assert.equal(reads, 2);
   assert.deepEqual(terminal.writes, ['replacement-secret\r']);
 });
+
+test('a password attached to the profile is not retained, logged or placed on the ssh command', async t => {
+  const { manager, subprocess } = fixture(t);
+  const secret = 'synthetic-wsl-password';
+  await manager.connect({ ...profile, password: secret, otp: '093127' });
+  const blob = JSON.stringify({
+    snapshot: manager.snapshot(profile.id),
+    argv: subprocess.terminals.map(item => item.spec.argv),
+    spawns: subprocess.spawns.map(item => item.argv),
+    env: subprocess.terminals.map(item => item.spec.env),
+    retained: manager.records.get(profile.id).profile,
+  });
+  assert.equal(blob.includes(secret), false);
+  assert.equal(blob.includes('093127'), false);
+  assert.equal(Object.hasOwn(manager.records.get(profile.id).profile, 'password'), false);
+});

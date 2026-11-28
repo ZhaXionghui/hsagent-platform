@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
 const manifest = JSON.parse(await read('package.json'));
 assert.equal(manifest.name, 'dsh-plugin-zxh-workbench');
-assert.equal(manifest.version, '0.5.1');
+assert.equal(manifest.version, '0.5.2');
 assert.equal(manifest.engines.node, '>=24.9.0');
 assert.equal(manifest.icon, './icon.svg');
 assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml');

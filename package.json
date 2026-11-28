@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-zxh-workbench",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "description": "ZXH 工作台：原生会话控制台、可选右侧栏、服务器连接管理与 Ascend C 独立 Agent。",
   "type": "module",
