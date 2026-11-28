@@ -80,3 +80,19 @@ test('concurrent transport switches close the intermediate connection before reo
   assert.equal(tsh.snapshot('one').state, 'disconnected');
   assert.deepEqual(tsh.calls, [['connect', 'one'], ['disconnect', 'one']]);
 });
+
+test('mac-ssh and linux-ssh share the native transport and still close WSL or tsh first', async () => {
+  const ssh = transport(), tsh = transport(), native = transport();
+  const manager = new ConnectionManager({ ssh, tsh, native });
+  await manager.connect({ id: 'one', connectionType: 'linux-ssh' });
+  await manager.connect({ id: 'one', connectionType: 'mac-ssh' });
+  assert.deepEqual(native.calls, [['connect', 'one'], ['connect', 'one']]);
+  assert.deepEqual(ssh.calls, []);
+  await manager.connect({ id: 'one', connectionType: 'tsh' });
+  assert.deepEqual(native.calls, [['connect', 'one'], ['connect', 'one'], ['disconnect', 'one']]);
+  assert.deepEqual(tsh.calls, [['connect', 'one']]);
+  await manager.dispose();
+  assert.equal(ssh.calls.at(-1)[0], 'dispose');
+  assert.equal(tsh.calls.at(-1)[0], 'dispose');
+  assert.equal(native.calls.at(-1)[0], 'dispose');
+});

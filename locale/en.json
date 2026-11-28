@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "ZXH Workbench",
-    "description": "A session-view workbench with an optional right sidebar, WSL SSH / Teleport server management and an independent Ascend C operator development Agent."
+    "description": "A session-view workbench with an optional right sidebar, WSL, macOS and Linux OpenSSH plus Teleport server management, and an independent Ascend C operator development Agent."
   }
 }

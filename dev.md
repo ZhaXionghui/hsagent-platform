@@ -5,9 +5,9 @@
 ## 目标与边界
 
 - 适配本机 DeepSeek Harness 0.2.2-rc.1 nightly，构建 `c59d10aff167ad7eefead4b3a9082fb57c8fbfe8`，Node 24.21.0、Electron 44.7.0、Cordis 4.1。源码开发最低 Node 24.9。
-- 当前版本 v0.5.1 主入口为会话控制台，与聊天、轨迹并列，首页按“服务器连接与管理”“Ascend C 算子开发 Agent”两个功能卡片分流。控制台页头按 profile 保存可选右侧栏入口，默认关闭。服务器支持 WSL SSH、Windows 本机 Teleport tsh，算子 Agent 使用独立官方预设与新会话。
+- 当前版本 v0.5.1 主入口为会话控制台，与聊天、轨迹并列，首页按“服务器连接与管理”“Ascend C 算子开发 Agent”两个功能卡片分流。控制台页头按 profile 保存可选右侧栏入口，默认关闭。服务器支持 WSL SSH、macOS / Linux 系统 OpenSSH（`mac-ssh`、`linux-ssh`）和 Windows 本机 Teleport tsh，算子 Agent 使用独立官方预设与新会话。
 - 当前版本未加入文件传输、通用命令终端、作业调度、监控和插件市场；这些可作为后续独立需求接入，不改现有 hsagent 业务及 dsh-science。
-- Windows 原生 SSH 不参与连接复用；默认 Ubuntu-22.04，socket 必须位于 WSL Linux 文件系统。
+- Windows 原生 OpenSSH 不参与连接复用。WSL SSH 的 socket 必须位于 WSL Linux 文件系统，默认发行版 Ubuntu-22.04。macOS / Linux 使用 `/usr/bin/ssh` 的 ControlMaster，ControlPath 分别不超过 103 和 107 字节。
 - 只提交本目录。已有 hsagent 未提交内容不暂存、不覆盖。按阶段提交，最终集中验证。
 
 ## 官方依据与环境
@@ -28,7 +28,7 @@
 
 ## 架构和文件职责
 
-服务器：Client（导航/表单/认证面板）→ 已认证 action 路由 → WorkbenchService → ConnectionManager → WslConnectionManager / TshConnectionManager → DSH subprocess → WSL OpenSSH / 本机 tsh。
+服务器：Client（导航/表单/认证面板）→ 已认证 action 路由 → WorkbenchService → ConnectionManager → WslConnectionManager / NativeSshConnectionManager / TshConnectionManager → DSH subprocess → WSL OpenSSH / 系统 OpenSSH / 本机 tsh。
 
 算子 Agent：功能卡片 → 官方 `sessions.create` + `uiWorkspace.openSession` → `zxh-ascendc` Agent Preset → 独立会话中的身份、知识与本地工具；不经过服务器 action 或连接管理器。完整设计、论文依据与本地经验索引见 [Ascend C Agent 开发文档](docs/ascendc-agent.md)。
 
@@ -38,8 +38,10 @@
 - `lib/preferences.js` 负责界面偏好的独立读取和串行原子写入。
 - `lib/process-lifecycle.js` 负责普通子进程范围退出确认、独立清理截止时间和私有管道排空。
 - `lib/wsl-connection.js`：WSL PTY、ControlMaster 和连接生命周期。
-- `lib/connection-manager.js`：按服务器 ID 路由到两种传输，类型切换时关闭旧连接。
+- `lib/native-ssh.js`、`lib/native-ssh-connection.js`：macOS / Linux 系统 OpenSSH。主连接是前台 `ssh -M -N`，检查、退出和基础信息使用 `ssh -S`。密码与 OTP 只写入该 PTY。
+- `lib/connection-manager.js`：按服务器 ID 路由到 WSL、系统 OpenSSH 或 tsh，类型切换时关闭旧连接。
 - `lib/tsh-connection.js`：Windows 本机 tsh、固定远端就绪/检查/信息协议与独立生命周期，不使用 OpenSSH socket。
+- `lib/model-view.js`：发给模型的工具结果会去掉终端输出、密码和认证响应字段。
 - `lib/auth-prompts.js`：认证提示分类，仅明确登录密码允许自动填充。
 - `lib/password-store.js`、`lib/ssh-target.js`：Windows DPAPI 密文存储与有效 SSH 目标绑定，不提供明文读取接口。
 - `cordis.patch.yml`、`agent.js`、`knowledge/ascendc.md`：官方 Agent Preset、会话内指引插件与可分发知识摘要。
@@ -55,7 +57,7 @@ POST `/api/zxh-workbench/action`，JSON `{ action, ...parameters }`。返回 `{ 
 - UI-only `password-save` + `id,password`、`password-remove` + `id` → `{ id,saved }`；没有读取明文密码的 action，工具源调用保存/清除均拒绝。
 - UI-only `preferences-get` 无额外参数，`preferences-save` 仅接受 `sidebarEnabled` 布尔值，两者返回 `{ sidebarEnabled }`。偏好独立存储在 `ui-preferences.json`，默认 false，服务器配置损坏时仍可读写界面偏好。
 - AI 两个工具 `zxh_workbench_servers`（list/save/remove）、`zxh_workbench_connection`（connect/status/info/disconnect）。不暴露 terminal/respond，不向 AI 返回终端输出。
-- ServerProfile：`id,name,host,username,port,wslDistro,connectionType,identityFile?,connectTimeoutSeconds,connectionDurationMinutes`。`connectionType` 为 `ssh`（默认，旧配置读入时补齐）或 `tsh`。ssh 的 host 支持 WSL SSH 别名；username 可空以继承别名配置；port 默认 22（别名使用 0 表示继承）；Windows 密钥使用绝对路径或 %USERPROFILE%，WSL 密钥使用 / 或 ~/。tsh 的 host 为 Teleport 节点，username 必填；不使用 port/wslDistro/identityFile/保存密码。所有参数需验证，不允许自定义 shell 命令或 SSH options。
+- ServerProfile：`id,name,host,username,port,wslDistro,connectionType,identityFile?,connectTimeoutSeconds,connectionDurationMinutes`。`connectionType` 为 `ssh`（默认，旧配置读入时补齐）、`mac-ssh`、`linux-ssh` 或 `tsh`。ssh 的 host 支持 WSL SSH 别名；username 可空以继承别名配置；port 默认 22（别名使用 0 表示继承）；Windows 密钥使用绝对路径或 %USERPROFILE%，WSL 密钥使用 / 或 ~/。mac-ssh / linux-ssh 使用本机绝对路径或 ~/，不保存密码。tsh 的 host 为 Teleport 节点，username 必填；不使用 port/wslDistro/identityFile/保存密码。非 ssh 类型仍写入占位 `wslDistro`，传输层忽略它。所有参数需验证，不允许自定义 shell 命令或 SSH options。
 - ConnectionSnapshot：`id,attemptId,state,checkedAt,message,connectedAt,expiresAt,info,infoError,infoCheckedAt,authPromptKind,passwordAutoFillState`；tsh 另有可选安全 `errorCode`。state 为 disconnected/connecting/authentication_required/connected/error。秘密不出现在此对象中。
 - WslConnectionManager 构造参数 `{ subprocess,getSavedPassword? }`；异步 `connect(profile), status(id), info(id), disconnect(id), cancel(id), dispose(), tryAutoFill(id)`；同步 `snapshot(id), snapshots(), terminal(id,cursor), forgetSavedPassword(id)`；异步 `respond(id,input,attemptId)`。
 - Client `zxhWorkbench.registerModule({ id,title,icon,order,component })` 返回注销函数；模块 component 接收 `{ api, sessionId }`，api 只调用允许的 action。

@@ -230,6 +230,31 @@ test('password operations are UI-only and ordinary profiles and tools never expo
   assert.ok(removed.includes(server.id));
 });
 
+test('mac-ssh and linux-ssh are selectable, keep POSIX keys, and never store a password', async t => {
+  const { service, calls } = await setup(t);
+  const tools = toolDefinitions(service);
+  assert.deepEqual(tools[0].parameters.properties.server.properties.connectionType.enum, ['ssh', 'tsh', 'mac-ssh', 'linux-ssh']);
+  const secret = 'synthetic-native-password';
+  let writes = 0;
+  service.passwords = { savedIds: async () => [], save: async () => { writes++; }, remove: async id => ({ id, saved: false }) };
+  const linux = await service.run({ action: 'save', server: { ...profile, connectionType: 'linux-ssh', identityFile: '~/.ssh/id_ed25519', wslDistro: '' } });
+  assert.equal(linux.connectionType, 'linux-ssh');
+  assert.equal(linux.identityFile, '~/.ssh/id_ed25519');
+  assert.equal(linux.wslDistro, 'Ubuntu-22.04');
+  const mac = await service.run({ action: 'save', server: { ...linux, connectionType: 'mac-ssh', identityFile: '/Users/ada/.ssh/id_ed25519' } });
+  assert.equal(mac.connectionType, 'mac-ssh');
+  assert.equal(mac.identityFile, '/Users/ada/.ssh/id_ed25519');
+  assert.deepEqual(calls, [['disconnect', linux.id]]);
+  await assert.rejects(service.run({ action: 'password-save', id: mac.id, password: secret }), { code: 'unsupported_authentication' });
+  assert.equal(writes, 0);
+  assert.equal((await readFile(service.file, 'utf8')).includes(secret), false);
+  for (const server of [
+    { ...profile, connectionType: 'linux-ssh', identityFile: 'C:\\Users\\ada\\.ssh\\id' },
+    { ...profile, connectionType: 'mac-ssh', identityFile: '~/.ssh/../../id_ed25519' },
+    { ...profile, connectionType: 'win-ssh' },
+  ]) await assert.rejects(service.run({ action: 'save', server }), { code: 'invalid_request' });
+});
+
 test('unavailable password storage does not hide servers or disclose internal error text', async t => {
   const { service } = await setup(t);
   await service.run({ action: 'save', server: profile });

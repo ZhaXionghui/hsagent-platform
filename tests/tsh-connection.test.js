@@ -485,3 +485,19 @@ test('dispose terminates all sessions and rejects new connections', async t => {
   assert.ok(manager.snapshots().every(snapshot => snapshot.state === 'disconnected'));
   await assert.rejects(manager.connect(profile), { code: 'plugin_disposed' });
 });
+
+test('a password attached to the profile is not retained or passed to tsh', async t => {
+  const { manager, subprocess } = fixture(t);
+  const secret = 'synthetic-tsh-password';
+  await manager.connect({ ...profile, password: secret, otp: '093127', tshPath: 'untrusted.exe' });
+  const blob = JSON.stringify({
+    snapshot: manager.snapshot(profile.id),
+    argv: subprocess.terminals.map(item => item.spec.argv),
+    env: subprocess.terminals.map(item => item.spec.env),
+    retained: manager.records.get(profile.id).profile,
+  });
+  assert.equal(blob.includes(secret), false);
+  assert.equal(blob.includes('093127'), false);
+  assert.equal(blob.includes('untrusted.exe'), false);
+  assert.equal(Object.hasOwn(manager.records.get(profile.id).profile, 'password'), false);
+});
