@@ -5,7 +5,7 @@
 <p><strong>DeepSeek Harness 原生会话工作台：服务器连接管理 · Ascend C 独立 Agent</strong></p>
 
 <p>
-  <a href="https://github.com/Data-Bond/hsagent-platform/releases/tag/dsh-plugin-v0.5.2"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-v0.5.2-blue" alt="版本 v0.5.2"></a>
+  <a href="https://github.com/ZhaXionghui/hsagent-platform/releases/tag/dsh-plugin-v0.5.2"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-v0.5.2-blue" alt="版本 v0.5.2"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-green" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/DSH-0.2.2--rc.1%20nightly-orange" alt="DSH 基线 0.2.2-rc.1 nightly">
   <img src="https://img.shields.io/badge/node-%3E%3D24.9.0-brightgreen" alt="Node.js >= 24.9.0">
@@ -26,7 +26,7 @@ ZXH 工作台是 DeepSeek Harness（DSH）的原生会话工作台插件。它�
 
 ## 目录
 
-- [简介](#简介) · [主要能力](#主要能力) · [快速开始](#快速开始)
+- [简介](#简介) · [主要能力](#主要能力) · [快速开始](#快速开始) · [历史版本](#历史版本)
 - [使用](#使用)：工作台入口 · 服务器连接管理 · Ascend C 独立 Agent · 与 AI 共用
 - [兼容与限制](#兼容与限制) · [开发与贡献](#开发与贡献) · [许可证](#许可证)
 
@@ -51,10 +51,10 @@ ZXH 工作台是 DeepSeek Harness（DSH）的原生会话工作台插件。它�
 打开 DSH，进入 **插件 → 添加插件**，在“包名或地址”输入框粘贴以下链接，点击安装并按提示重新加载：
 
 ```
-https://github.com/Data-Bond/hsagent-platform/releases/download/dsh-plugin-v0.5.2/dsh-plugin-zxh-workbench-0.5.2.tgz
+https://raw.githubusercontent.com/ZhaXionghui/hsagent-platform/dsh-plugin/dsh-plugin-zxh-workbench-latest.tgz
 ```
 
-该链接指向 GitHub Release `dsh-plugin-v0.5.2` 的安装包，版本固定、内容不变。升级时换成新版本的链接即可。同一文件也在标签上：`https://raw.githubusercontent.com/Data-Bond/hsagent-platform/dsh-plugin-v0.5.2/dsh-plugin-zxh-workbench-0.5.2.tgz`。
+这是**固定不变的“最新版”链接**，始终指向 `dsh-plugin` 分支上的当前版本安装包（现为 v0.5.2）。以后升级插件时重新粘贴同一链接即可，无需关心版本号。需要安装指定旧版本时，见下方[历史版本](#历史版本)。
 
 如果你直接拿到了 `.tgz` 安装包文件，无需开发者的源码目录，在同一个输入框填本地路径即可，例如 `file:C:/Downloads/dsh-plugin-zxh-workbench-0.5.2.tgz`（换成实际下载位置）。
 
@@ -64,7 +64,7 @@ https://github.com/Data-Bond/hsagent-platform/releases/download/dsh-plugin-v0.5.
 
 ```powershell
 $dshCli = Join-Path 'C:\Program Files\DeepSeek Harness' 'resources\runtime\cli\bin\dsh.cmd'
-& $dshCli plugin --profile desktop add 'https://github.com/Data-Bond/hsagent-platform/releases/download/dsh-plugin-v0.5.2/dsh-plugin-zxh-workbench-0.5.2.tgz'
+& $dshCli plugin --profile desktop add 'https://raw.githubusercontent.com/ZhaXionghui/hsagent-platform/dsh-plugin/dsh-plugin-zxh-workbench-latest.tgz'
 ```
 
 命令会安装并选入本插件，保留其他插件；安装包会被复制到 DSH 管理的包目录，不依赖下载缓存。
@@ -78,6 +78,20 @@ git clone -b dsh-plugin --depth 1 git@github.com:ZhaXionghui/hsagent-platform.gi
 ```
 
 镜像仓库（内容一致）：`git@gitcode.com:ZhaXionghui/hsagent-platform.git`，同样克隆 `dsh-plugin` 分支。克隆后可直接使用目录内的 `.tgz` 安装；有 Node.js ≥ 24.9 时可执行 `npm test` 与 `npm pack` 自行验证和打包。
+
+## 历史版本
+
+每个版本都有不可变的标签链接，版本固定、内容不变。把链接粘贴到“插件 → 添加插件”即可安装对应版本：
+
+| 版本 | 发布日期 | 安装链接 |
+| --- | --- | --- |
+| **v0.5.2**（当前） | 2026-11 | `https://raw.githubusercontent.com/ZhaXionghui/hsagent-platform/dsh-plugin-v0.5.2/dsh-plugin-zxh-workbench-0.5.2.tgz` |
+| v0.5.1 | 2026-11 | `https://raw.githubusercontent.com/ZhaXionghui/hsagent-platform/dsh-plugin-v0.5.1/dsh-plugin-zxh-workbench-0.5.1.tgz` |
+
+- v0.5.2：新增 macOS / Linux 系统 OpenSSH 连接（`mac-ssh`、`linux-ssh`）。
+- v0.5.1：首个公开版本，WSL SSH、Teleport tsh、Ascend C 独立 Agent。
+
+各版本的完整变化以 [dev.md](dev.md) 记录为准。
 
 ## 使用
 
@@ -180,7 +194,9 @@ npm pack --dry-run
 npm pack
 ```
 
-`npm run build` 执行 JavaScript 语法与分发资源检查，插件以源码模块随包运行。`npm pack` 输出 `dsh-plugin-zxh-workbench-0.5.2.tgz`。每次发布先更新 `package.json` 版本，检查 `npm pack --dry-run` 的文件清单，再推送分支并打上 `dsh-plugin-v<版本>` 标签，安装链接即随之更新。
+`npm run build` 执行 JavaScript 语法与分发资源检查，插件以源码模块随包运行。`npm pack` 输出 `dsh-plugin-zxh-workbench-0.5.2.tgz`。发布流程：更新 `package.json` 版本 → 检查 `npm pack --dry-run` 的文件清单 → `npm pack` 并把新版本安装包复制为分支根部的 `dsh-plugin-zxh-workbench-latest.tgz`（“最新版”固定链接即随之指向新版本）→ 更新[历史版本](#历史版本)表格 → 提交并推送 `dsh-plugin` 分支 → 打 `dsh-plugin-v<版本>` 标签并推送，历史版本链接随即生效。
+
+macOS / Linux OpenSSH（native-ssh）相关测试依赖 POSIX 文件权限、Unix socket 和 symlink，在 Windows 上自动跳过；mac-ssh / linux-ssh 的完整测试需在 macOS 或 Linux 上运行。
 
 `agent.js` 和 `knowledge/ascendc.md` 是 Agent 必需的分发资源。请让用户数据目录、密码文件、密钥、证书和本机诊断文件留在各自用户数据目录中。
 

@@ -62,6 +62,10 @@ class FakeSubprocess {
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+// These cases assert POSIX filesystem semantics (mode bits, unix sockets,
+// symlinks); Windows cannot honor them, so they run on macOS / Linux only.
+const posixOnly = process.platform === 'win32' ? { skip: 'POSIX 专属：依赖文件权限位、Unix socket 与 symlink' } : {};
+
 function spyConsole(t) {
   const lines = [];
   const methods = ['log', 'debug', 'info', 'warn', 'error', 'trace'];
@@ -113,7 +117,7 @@ function publicBlob(manager, subprocess) {
   });
 }
 
-test('linux master uses system ssh, then check and info reuse that socket with -S', async t => {
+test('linux master uses system ssh, then check and info reuse that socket with -S', posixOnly, async t => {
   const { manager, subprocess } = await fixture(t);
   const started = await manager.connect({ ...profile, password: secret, otp, command: 'uname' });
   assert.equal(started.state, 'authentication_required');
@@ -150,7 +154,7 @@ test('linux master uses system ssh, then check and info reuse that socket with -
   assert.equal(publicBlob(manager, subprocess).includes(secret), false);
 });
 
-test('macOS falls back to a short ControlPath and refuses the wrong operating system', async t => {
+test('macOS falls back to a short ControlPath and refuses the wrong operating system', posixOnly, async t => {
   const longHome = `/Users/${'n'.repeat(90)}`;
   const { manager, subprocess } = await fixture(t, { platform: 'darwin', home: longHome, uid: 501 });
   const started = await manager.connect({ ...profile, connectionType: 'mac-ssh' });
@@ -164,7 +168,7 @@ test('macOS falls back to a short ControlPath and refuses the wrong operating sy
   assert.equal(subprocess.terminals.length, 1);
 });
 
-test('password and OTP stay on the pty and out of snapshots, argv, env and logs', async t => {
+test('password and OTP stay on the pty and out of snapshots, argv, env and logs', posixOnly, async t => {
   const { manager, subprocess, logs } = await fixture(t);
   const started = await manager.connect({ ...profile, password: secret, otp });
   const terminal = subprocess.terminals[0];
@@ -220,7 +224,7 @@ test('tool results and renders cannot carry the login transcript or a saved secr
   assert.equal(JSON.stringify(refused).includes(secret), false);
 });
 
-test('missing ssh, loose keys and unsafe socket replacements do not expose or delete user files', async t => {
+test('missing ssh, loose keys and unsafe socket replacements do not expose or delete user files', posixOnly, async t => {
   const unavailable = await fixture(t, { fileExists: () => false });
   const missing = await unavailable.manager.connect(profile);
   assert.equal(missing.state, 'error');
@@ -263,7 +267,7 @@ test('missing ssh, loose keys and unsafe socket replacements do not expose or de
   assert.equal(subprocess.terminals.at(-1).spec.argv.includes(replaced), false);
 });
 
-test('a real control socket is removed on disconnect', async t => {
+test('a real control socket is removed on disconnect', posixOnly, async t => {
   const { manager, subprocess } = await fixture(t);
   await manager.connect(profile);
   const socket = subprocess.terminals[0].spec.argv[subprocess.terminals[0].spec.argv.indexOf('-S') + 1];
@@ -275,7 +279,7 @@ test('a real control socket is removed on disconnect', async t => {
   server.close();
 });
 
-test('~/ keys expand inside the managed home and Windows paths never start ssh', async t => {
+test('~/ keys expand inside the managed home and Windows paths never start ssh', posixOnly, async t => {
   const { home, manager, subprocess } = await fixture(t);
   await mkdir(join(home, '.ssh'));
   const key = join(home, '.ssh', 'id_ed25519');

@@ -230,7 +230,11 @@ test('password operations are UI-only and ordinary profiles and tools never expo
   assert.ok(removed.includes(server.id));
 });
 
-test('mac-ssh and linux-ssh are selectable, keep POSIX keys, and never store a password', async t => {
+// Saving a mac-ssh / linux-ssh profile expands ~/ against the host home, which
+// must be a POSIX path; on Windows the validator correctly refuses instead.
+const posixOnly = process.platform === 'win32' ? { skip: 'POSIX 专属：~/ 密钥展开依赖 POSIX 主目录' } : {};
+
+test('mac-ssh and linux-ssh are selectable, keep POSIX keys, and never store a password', posixOnly, async t => {
   const { service, calls } = await setup(t);
   const tools = toolDefinitions(service);
   assert.deepEqual(tools[0].parameters.properties.server.properties.connectionType.enum, ['ssh', 'tsh', 'mac-ssh', 'linux-ssh']);
